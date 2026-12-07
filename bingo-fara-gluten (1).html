@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingo fără gluten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* VOICE: friendly party quiz, clear and quick to read
+   IDEA: the printed bingo card from the model, now alive
+   PICTURE: the 4×4 card itself, top of the page
+   COLOUR+TYPE: white ground, model blue, amber free square; green/red only for feedback; Nunito
+   LAYOUT: modest title, card, score row, rules */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1520);--ink:light-dark(#1b2230,#e8edf5);--mute:light-dark(#566070,#a7b1c0);--blue:light-dark(#0b62c4,#5aa2f0);--cell:light-dark(#ffffff,#172131);--free:light-dark(#fdf1dc,#3a2d14);--ok:light-dark(#c4ebcf,#173a24);--okb:light-dark(#1f8a45,#5fd08a);--no:light-dark(#f8cbc9,#47191b);--nob:light-dark(#c62828,#ff7b7b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1040px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{text-align:center;padding-bottom:20px}
+h1{margin:0;font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:800;color:var(--blue);text-wrap:balance}
+.sub{margin:10px 0 0;color:var(--mute);font-style:italic;font-size:17px}
+.rules{margin:16px auto 0;max-width:70ch;text-align:left;font-size:16px;line-height:1.5;color:var(--ink);background:light-dark(#e8f1fc,#16263b);border:2px solid var(--blue);border-radius:12px;padding:12px 16px}
+.rules strong{color:var(--blue)}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--blue);border:2px solid var(--blue);border-radius:6px;overflow:hidden}
+.c{background:var(--cell);padding:16px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;min-height:170px;transition:background .35s}
+.c p{margin:0;font-size:15px;line-height:1.4}
+.c.ok{background:var(--ok)}.c.no{background:var(--no)}
+.c.free{background:var(--free)}.c.free b{font-size:16px;letter-spacing:.03em}.c.free span{font-size:13px;color:var(--mute)}
+.btns{display:flex;gap:10px}
+.btns button{font:700 15px Nunito,sans-serif;min-width:64px;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--blue);background:transparent;color:var(--blue);cursor:pointer}
+.btns button:hover:not(:disabled){background:var(--blue);color:var(--bg)}
+.btns button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btns button:disabled{cursor:default;opacity:.45}
+.c.ok .pick{border-color:var(--okb);color:var(--okb);opacity:1}
+.c.no .pick{border-color:var(--nob);color:var(--nob);opacity:1}
+.fb{font-size:13px;line-height:1.35;margin:0}
+.c.ok .fb b{color:var(--okb)}.c.no .fb b{color:var(--nob)}
+.c.win{box-shadow:inset 0 0 0 4px var(--okb)}
+body{touch-action:manipulation}
+.last{margin-top:14px;padding:12px 14px;border-radius:10px;border:2px solid var(--blue);font-size:15px;line-height:1.4;display:none}
+.last.ok{display:block;background:var(--ok);border-color:var(--okb)}.last.no{display:block;background:var(--no);border-color:var(--nob)}
+.last.ok b{color:var(--okb)}.last.no b{color:var(--nob)}
+@media(max-width:640px){
+ .band{padding:16px 10px 28px}
+ header{padding-bottom:14px}
+ h1{font-size:28px}.sub{font-size:14px;margin-top:6px}
+ .rules{font-size:14px;padding:10px 12px;margin-top:12px}
+ .c{min-height:0;padding:8px 4px;gap:8px;justify-content:space-between}
+ .c p{font-size:12px;line-height:1.3;overflow-wrap:anywhere;hyphens:auto}
+ .c.free b{font-size:11px}.c.free span{font-size:10.5px}
+ .btns{flex-direction:column;width:100%;gap:6px}
+ .btns button{min-width:0;width:100%;min-height:40px;padding:0;font-size:14px;border-radius:8px}
+ .c .fb{display:none}
+}
+</style>
+<main class="band">
+<header>
+<h1>Bingo fără gluten</h1>
+<p class="sub">Răspunde cu „Da” sau „Nu” la fiecare întrebare. Verde = corect, roșu = greșit!</p>
+<p class="rules"><strong>Cum se joacă:</strong> Apasă „Da” sau „Nu” pentru fiecare întrebare. Fiecare întrebare are un singur răspuns. Ai BINGO când ai patru căsuțe verzi la rând (orizontal, vertical sau diagonal). Spațiul liber se socotește corect.</p>
+</header>
+<section class="board" id="board" aria-label="Cartonaș bingo"></section>
+<p class="last" id="last" aria-live="polite"></p>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:22px}
+.stats{display:flex;flex-wrap:wrap;gap:22px;font-weight:700}
+.stats span{display:flex;align-items:center;gap:8px}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block}
+.reset{font:700 16px Nunito,sans-serif;min-height:44px;padding:0 22px;border-radius:999px;border:0;background:var(--blue);color:var(--bg);cursor:pointer}
+.reset:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.banner{margin-top:18px;padding:16px 20px;border-radius:12px;background:var(--ok);border:2px solid var(--okb);font-weight:800;font-size:20px;text-align:center;display:none}
+.banner.show{display:block;animation:pop .5s ease}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+
+.note{color:var(--mute);font-size:13px;margin-top:6px}
+</style>
+<div class="bar">
+<div class="stats" aria-live="polite">
+<span><i class="dot" style="background:var(--okb)"></i>Corecte: <b id="sOk">0</b></span>
+<span><i class="dot" style="background:var(--nob)"></i>Greșite: <b id="sNo">0</b></span>
+<span>Rămase: <b id="sLeft">15</b></span>
+</div>
+<button class="reset" id="reset" type="button">Joc nou</button>
+</div>
+<div class="banner" id="banner" role="status"></div>
+</main>
+
+<script>
+{
+const Q=[
+ ["Orezul este natural fără gluten?",1,"Orezul, inclusiv cel brun și sălbatic, nu conține gluten."],
+ ["Grâul conține gluten?",1,"Grâul este principala sursă de gluten."],
+ ["Hrișca este un tip de grâu?",0,"În ciuda numelui, hrișca nu e înrudită cu grâul și nu conține gluten."],
+ ["Quinoa poate fi mâncată de persoanele cu intoleranță la gluten?",1,"Quinoa este o sămânță naturală fără gluten."],
+ ["Pastele obișnuite din grâu sunt fără gluten?",0,"Pastele clasice se fac din grâu, deci conțin gluten."],
+ null,
+ ["Cartofii sunt natural fără gluten?",1,"Cartofii simpli nu conțin gluten."],
+ ["Orzul este sigur într-o dietă fără gluten?",0,"Orzul conține gluten, la fel ca grâul și secara."],
+ ["Mălaiul (făina de porumb) este natural fără gluten?",1,"Porumbul nu conține gluten; atenție la contaminare la procesare."],
+ ["Ovăzul poate fi contaminat cu gluten în timpul procesării?",1,"Ovăzul e adesea procesat lângă grâu; caută ovăz certificat fără gluten."],
+ ["Fructele și legumele proaspete conțin gluten?",0,"Fructele și legumele proaspete sunt natural fără gluten."],
+ ["Secara este permisă într-o dietă fără gluten?",0,"Secara conține gluten."],
+ ["Ouăle sunt natural fără gluten?",1,"Ouăle simple nu conțin gluten."],
+ ["Berea obișnuită conține, de regulă, gluten?",1,"Berea clasică se face din orz sau grâu."],
+ ["Brânza simplă, neprocesată, este natural fără gluten?",1,"Brânza simplă nu conține gluten; verifică eticheta la cele procesate."],
+ ["Sosul de soia clasic poate conține grâu?",1,"Multe sosuri de soia conțin grâu; există variante tamari fără gluten."]
+];
+const LINES=[[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],[0,4,8,12],[1,5,9,13],[2,6,10,14],[3,7,11,15],[0,5,10,15],[3,6,9,12]];
+const board=document.getElementById('board'),banner=document.getElementById('banner');
+let st;
+function render(){
+ st=Q.map(q=>q?null:true);
+ board.innerHTML=Q.map((q,i)=>q===null
+  ?`<div class="c free" data-i="${i}"><b>SPAȚIU LIBER</b><span>Bifat automat</span></div>`
+  :`<div class="c" data-i="${i}"><p>${q[0]}</p><div class="btns"><button type="button" data-a="1">Da</button><button type="button" data-a="0">Nu</button></div><p class="fb" hidden></p></div>`
+ ).join('');
+ banner.className='banner';banner.textContent='';
+ document.getElementById('last').className='last';
+ stats();
+}
+function stats(){
+ const ans=st.filter((v,i)=>Q[i]&&v!==null);
+ const ok=ans.filter(v=>v===true).length;
+ document.getElementById('sOk').textContent=ok;
+ document.getElementById('sNo').textContent=ans.length-ok;
+ document.getElementById('sLeft').textContent=15-ans.length;
+ const wins=LINES.filter(l=>l.every(i=>st[i]===true));
+ board.querySelectorAll('.c').forEach(c=>c.classList.remove('win'));
+ wins.forEach(l=>l.forEach(i=>board.children[i].classList.add('win')));
+ if(wins.length){banner.textContent=wins.length>1?`BINGO! Ai ${wins.length} linii complete!`:'BINGO! Ai completat o linie!';banner.classList.add('show')}
+ else if(!ans.length||ans.length<15){banner.className='banner'}
+ else{banner.textContent=`Joc terminat: ${ok} din 15 răspunsuri corecte.`;banner.classList.add('show')}
+ if(ans.length===15&&wins.length)banner.textContent+=` Scor final: ${ok} din 15.`;
+}
+board.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-a]');if(!b)return;
+ const c=b.closest('.c'),i=+c.dataset.i,q=Q[i];
+ if(st[i]!==null)return;
+ const right=(+b.dataset.a)===q[1];
+ st[i]=right;
+ c.classList.add(right?'ok':'no');
+ b.classList.add('pick');
+ c.querySelectorAll('button').forEach(x=>x.disabled=true);
+ const fb=c.querySelector('.fb');
+ fb.innerHTML=`<b>${right?'Corect!':'Greșit!'}</b> Răspuns: ${q[1]?'Da':'Nu'}. ${q[2]}`;
+ fb.hidden=false;
+ const last=document.getElementById('last');
+ last.className='last '+(right?'ok':'no');
+ last.innerHTML=`<b>${right?'Corect!':'Greșit!'}</b> „${q[0]}” Răspuns: ${q[1]?'Da':'Nu'}. ${q[2]}`;
+ stats();
+});
+document.getElementById('reset').addEventListener('click',render);
+render();
+}
+</script>
+</body>
+</html>
